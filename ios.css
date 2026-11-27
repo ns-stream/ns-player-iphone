@@ -1,14 +1,20 @@
 /* ===== NS Player para iPhone ===== */
 /* área segura (entalhe/ilha e barra de baixo do iPhone) */
+html.ios.standalone { min-height:calc(100% + env(safe-area-inset-top)); }
 .ios.standalone body { padding-top:env(safe-area-inset-top); }
 .ios.mob .app { height:calc(100vh - env(safe-area-inset-top)); padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
 .ios.mob #mtabs { height:calc(70px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); }
-.ios .stage.fake-full { padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left); box-sizing:border-box; }
+.ios .stage.fake-full { padding:0 !important; width:auto !important; height:auto !important; top:0 !important; bottom:0 !important; left:0 !important; right:0 !important; }
+/* o vídeo vai de ponta a ponta; só os botões desviam da ilha/entalhe */
+.ios .stage.fake-full .ctrl { padding-left:calc(32px + env(safe-area-inset-left)); padding-right:calc(32px + env(safe-area-inset-right)); padding-bottom:calc(22px + env(safe-area-inset-bottom)); }
+.ios .stage.fake-full .ctop { padding-left:calc(86px + env(safe-area-inset-left)); padding-right:calc(36px + env(safe-area-inset-right)); }
+.ios .stage.fake-full .cfsback { left:calc(18px + env(safe-area-inset-left)); }
+.ios .stage.fake-full.has-media #mLock { right:calc(32px + env(safe-area-inset-right)); }
 /* o iPhone não deixa um site mudar brilho e volume */
 .ios .mind { display:none !important; }
 .ios .vol input { display:none !important; }
 /* formato dos canais: no iPhone é sempre HLS */
-.ios #optFmt { pointer-events:none; opacity:.6; }
+.ios #optFmt, .ios #optMode { pointer-events:none; opacity:.6; }
 /* aviso para instalar */
 #iosInstall { position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:300; display:flex; gap:12px; align-items:center; background:#1E2029; color:#fff; border:1px solid #ffffff22; border-radius:16px; padding:12px 14px; box-shadow:0 10px 30px #000a; font-size:14px; line-height:1.35; }
 #iosInstall img { width:44px; height:44px; border-radius:10px; flex:none; }

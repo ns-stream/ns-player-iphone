@@ -13,6 +13,22 @@
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (standalone) document.documentElement.classList.add('standalone');
 
+  // Correção do iPhone (iOS 17/26): depois que o teclado fecha, o app instalado às vezes
+  // "encolhe" e deixa uma faixa vazia embaixo da barra de abas. Força o iPhone a recalcular.
+  if (standalone) {
+    const fixView = () => {
+      window.scrollTo(0, 0);
+      const h = document.documentElement;
+      h.style.height = (window.innerHeight + 1) + 'px';
+      requestAnimationFrame(() => { h.style.height = ''; window.scrollTo(0, 0); });
+    };
+    document.addEventListener('focusout', () => setTimeout(fixView, 120));
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+      if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) setTimeout(fixView, 60);
+    });
+    window.addEventListener('pageshow', fixView);
+  }
+
   // ---------- intermediário (proxy) ----------
   const PX = () => String(window.NS_PROXY || '').replace(/\/$/, '');
   const proxyOn = () => /^https:\/\//.test(PX());
@@ -68,6 +84,9 @@
 
   // ---------- canais ao vivo em HLS ----------
   try { if (localStorage.getItem('ns_fmt') !== 'hls') localStorage.setItem('ns_fmt', 'hls'); } catch (e) {}
+  // o player do próprio iPhone já segura o ao vivo sozinho; o "modo estável" do Android
+  // pausava e soltava o vídeo e causava as travadas
+  try { localStorage.setItem('ns_mode', 'fast'); } catch (e) {}
   function liveToHls(url) {
     try {
       const u = new URL(url);
@@ -91,6 +110,15 @@
     }
     const v = document.getElementById('video');
     if (v) {
+      // filme/série que o iPhone não consegue abrir: explica o motivo em vez de ficar parado
+      v.addEventListener('error', () => {
+        try {
+          if (!current || current.type === 'live') return;
+          const ext = (String(current.url).split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || '';
+          if (/^(mkv|avi|wmv|flv)$/i.test(ext)) status('Este título está em formato ' + ext.toUpperCase() + ', que o iPhone não reproduz. Tente outra versão do título.', 'err');
+          else status('Não foi possível abrir este título no iPhone (erro ' + ((v.error && v.error.code) || '?') + ').', 'err');
+        } catch (e) {}
+      });
       v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
       v.removeAttribute('disablepictureinpicture');
       v.setAttribute('x-webkit-airplay', 'allow');
