@@ -1,0 +1,210 @@
+/* ===== NS Player no CELULAR (só vale quando o app abre num celular) ===== */
+.mob html, .mob body { font-size:15px; }
+.mob .app { height:100vh; padding-bottom:70px; }
+.mob .side, .mob #btnTheater, .mob .tvoltar, .mob .vol { display:none !important; }
+.mob .app[data-view="cat"] #warn { display:none !important; }
+
+/* abas fixas embaixo */
+#mtabs { display:none; }
+.mob #mtabs { display:flex; position:fixed; left:0; right:0; bottom:0; height:70px; z-index:50; background:var(--side); border-top:1px solid var(--line); }
+.mob #mtabs button { flex:1; border:0; background:none; border-radius:0; padding:6px 0 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--muted); font-size:12.5px; }
+.mob #mtabs .ic { width:28px; height:28px; }
+.mob #mtabs button.on { color:var(--text); font-weight:600; }
+.mob #mtabs button.on .ic { color:var(--accent); }
+
+/* ---------- Início ---------- */
+.mob #home { padding:0 0 18px; }
+.mob #home .top { padding:10px 14px; gap:8px; }
+.mob #home .top .logo { width:38px; height:38px; border-radius:10px; }
+.mob #home .hi b { font-size:16px; } .mob #home .hi span { font-size:12px; }
+.mob #home .top .switch, .mob #home .top [data-go="config"], .mob #home .top .wa span { display:none; }
+.mob #home .top .wa { padding:9px; }
+.mob #home .acct.rf { height:38px; padding:6px 10px; } .mob #home .acct.rf span { display:none; }
+.mob .tiles { display:none; }
+.mob #avisos { padding:0 14px; }
+.mob .promo { margin:10px 14px; flex-direction:column; align-items:flex-start; }
+.mob .promo .acts { margin-left:0; flex-wrap:wrap; }
+.mhero { margin:6px 14px 4px; height:190px; border-radius:16px; background-size:cover; background-position:center; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:16px; color:#fff; cursor:pointer; }
+.mhero::before { content:""; position:absolute; top:0; right:0; bottom:0; left:0; background:linear-gradient(#0000 25%,#000d); }
+.mhero > * { position:relative; }
+.mhero small { font-size:11px; font-weight:700; letter-spacing:.08em; opacity:.85; }
+.mhero b { font:22px/1.15 "Archivo Black",Inter,sans-serif; margin:3px 0; }
+.mhero p { margin:0; font-size:13px; opacity:.9; }
+.mhero .mplay { margin-top:10px; background:#fff; color:#111; border-radius:8px; padding:7px 14px; font-weight:700; font-size:13px; align-self:flex-start; }
+.mrow h3 { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:16px; margin:16px 14px 8px; }
+.mrow h3 span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mrow h3 a { color:var(--accent); font-size:13px; font-weight:600; text-decoration:none; flex:none; }
+.mscroll, .mob #contRow { display:flex; gap:10px; overflow-x:auto; padding:0 14px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.mscroll::-webkit-scrollbar, .mob #contRow::-webkit-scrollbar, .mob #chips::-webkit-scrollbar { display:none; }
+.mcard { flex:none; width:104px; height:156px; border:0; padding:0; border-radius:10px; background-size:cover; background-position:center; background-color:var(--panel); position:relative; overflow:hidden; }
+.mcard span { position:absolute; left:0; right:0; bottom:0; padding:18px 6px 6px; font-size:11px; font-weight:600; color:#fff; text-align:left; background:linear-gradient(#0000,#000d); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mcard.ch { width:92px; height:92px; background-size:68%; background-repeat:no-repeat; background-color:var(--panel); }
+.mcard.ch i { position:absolute; top:0; left:0; right:0; bottom:18px; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; font-size:26px; color:#fff; }
+.mob #contWrap { margin-top:6px; } .mob #contWrap .sec-title { margin:16px 14px 8px; font-size:16px; }
+.mob #contRow .cover { width:170px !important; height:96px !important; }
+.mob .devbar { order:10; margin:20px 14px 0; grid-template-columns:1fr; gap:8px; padding:14px; }
+.mob .devbar .dcol { gap:8px; } .mob .devbar .dcol.r { justify-self:start; }
+.mob #promoHome { order:-1; }
+.mob .livepill { white-space:nowrap; margin:0 4px; }
+.mob .ctime { font-size:12px; }
+
+/* ---------- Ao vivo, Filmes e Séries ---------- */
+.mob #cat { flex-direction:column; }
+.mob .mainp { order:-1; flex:none; padding:0; gap:0; overflow:visible; }
+.mob .mainp .tb, .mob #pinfo, .mob #next { display:none !important; }
+.mob #cat:not(.playing) .mainp { display:none; }
+.mob .stage { border-radius:0; max-height:none; width:100%; aspect-ratio:16/9; }
+.mob .listp { width:auto; flex:1; min-height:0; border-right:0; }
+.mob .lh { padding:10px 12px 4px; }
+.mob .lh h2 { font-size:19px; margin:0 0 8px; }
+.mob .search input { font-size:16px; }
+.mob .lbody { flex-direction:column; }
+.mchipbar { display:none; }
+.mob .mchipbar { display:flex; align-items:center; gap:8px; padding:6px 0 8px 12px; flex:none; }
+.mob #cat.m-eps .mchipbar { display:none; }
+.mob .mcat { flex:none; display:flex; align-items:center; gap:6px; max-width:44%; border-radius:20px; padding:9px 15px; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:13px; }
+.mob .mcat span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mob .mcat .ic { width:16px; height:16px; }
+.mob #chips { display:flex; flex-direction:row; width:auto; flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; border:0; padding:0 12px 0 0; background:none; gap:8px; scrollbar-width:none; }
+.mob #chips .cat { flex:none; width:auto; border:1px solid var(--line); background:var(--field); border-radius:20px; padding:9px 15px; margin:0; box-shadow:none; font-size:14px; }
+.mob #chips .cat.sep { border-bottom:1px solid var(--line); padding-bottom:7px; margin:0; }
+.mob #chips .cat span { -webkit-line-clamp:1; white-space:nowrap; display:block; }
+.mob #chips .cat small { display:none; }
+.mob #chips .cat.on { background:var(--sel); border-color:var(--accent); color:var(--text); }
+.mob .items { flex:1; min-height:0; }
+.mob #count { padding:2px 14px 6px; }
+.mob #list li { padding:10px 12px; gap:12px; }
+.mob #list .star { font-size:22px; padding:6px 8px; }
+
+/* Filmes e Séries: grade de pôsteres (a lista de episódios continua em linhas) */
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list, .mob #cat[data-mtab="series"]:not(.m-eps) #list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 10px; padding:4px 12px 16px; align-content:start; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list li, .mob #cat[data-mtab="series"]:not(.m-eps) #list li { flex-direction:column; align-items:stretch; padding:0; gap:5px; border:0; position:relative; background:none; box-shadow:none; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list .th, .mob #cat[data-mtab="series"]:not(.m-eps) #list .th { width:100%; height:auto; aspect-ratio:2/3; border-radius:10px; object-fit:cover; font-size:30px; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list .nm, .mob #cat[data-mtab="series"]:not(.m-eps) #list .nm { font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list .gr, .mob #cat[data-mtab="series"]:not(.m-eps) #list .gr { display:none; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list .star, .mob #cat[data-mtab="series"]:not(.m-eps) #list .star { position:absolute; top:4px; right:4px; background:#000a; border-radius:50%; width:32px; height:32px; padding:0; font-size:16px; display:flex; align-items:center; justify-content:center; }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list li.on .th, .mob #cat[data-mtab="series"]:not(.m-eps) #list li.on .th { outline:3px solid var(--accent); }
+.mob #cat[data-mtab="movie"]:not(.m-eps) #list .season, .mob #cat[data-mtab="movie"]:not(.m-eps) #list .empty, .mob #cat[data-mtab="series"]:not(.m-eps) #list .empty { grid-column:1/-1; }
+.mob .seasonbar { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+.mob .seasonbar button { flex:none; }
+
+/* player deitado em tela cheia */
+.mob .stage.fake-full { width:100vw; height:100vh; }
+/* botões do player maiores para o dedo */
+.mob .stage .cb { min-width:48px; min-height:48px; padding:10px; }
+.mob .stage .cb svg { width:28px; height:28px; }
+.mob .stage .cb.big { width:58px; height:58px; background:#fff; color:#111; }
+.mob .stage .cb.big svg { width:30px; height:30px; }
+.mob .stage .cb.txt { font-size:15px; gap:6px; padding:10px 12px; }
+.mob .stage .cbar { gap:6px; }
+.mob .livepill { font-size:14px; padding:6px 11px; border-radius:7px; }
+.mob .stage.fake-full .cb.big { width:66px; height:66px; } .mob .stage.fake-full .cb.big svg { width:34px; height:34px; }
+.mob .stage.fake-full .cb svg { width:32px; height:32px; }
+.mob .stage.fake-full .cb.txt { font-size:17px; }
+.mob .stage.fake-full .livepill { font-size:16px; padding:7px 13px; }
+.mob .cfsback { width:56px; height:56px; }
+/* ---------- player do celular ---------- */
+.mob #cPlay, .mob #cBack, .mob #cFwd, .mob .pulse { display:none !important; }
+.mmid { display:none; }
+.mob .stage.has-media .mmid { display:flex; position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); justify-content:center; align-items:center; gap:44px; z-index:4; pointer-events:none; transition:opacity .25s; }
+.mob .stage.hide-ui .mmid, .mob .stage.guide-on .mmid { opacity:0; }
+.mob .stage.hide-ui .mmid button, .mob .stage.guide-on .mmid button { pointer-events:none !important; }
+.mmid button { pointer-events:auto; position:relative; border:0; padding:0; display:flex; align-items:center; justify-content:center; color:#fff; -webkit-tap-highlight-color:transparent; }
+.mmid .msk { width:56px; height:56px; border-radius:50%; background:#ffffff24; }
+.mmid .msk svg { position:absolute; width:38px; height:38px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.mmid .msk em { position:relative; font-style:normal; font-weight:700; font-size:13px; }
+.mmid .mpp { width:68px; height:68px; border-radius:50%; background:#fff; color:#111; }
+.mmid .mpp svg { width:32px; height:32px; fill:#111; }
+.mmid .mfl { position:absolute; top:-30px; left:50%; transform:translateX(-50%); font-weight:700; font-size:15px; white-space:nowrap; opacity:0; pointer-events:none; text-shadow:0 1px 3px #000a; }
+.mob .stage.m-live .mmid .msk { display:none; }
+.mob .stage.loading .mmid .mpp { visibility:hidden; }
+.mob .stage.fake-full .mmid { gap:72px; }
+.mob .stage.fake-full .mmid .msk { width:66px; height:66px; } .mob .stage.fake-full .mmid .msk svg { width:44px; height:44px; } .mob .stage.fake-full .mmid .msk em { font-size:15px; }
+.mob .stage.fake-full .mmid .mpp { width:80px; height:80px; } .mob .stage.fake-full .mmid .mpp svg { width:38px; height:38px; }
+
+/* barrinhas de brilho e volume */
+.mob .stage.has-media { touch-action:none; }
+.mind { display:none; }
+.mob .stage.has-media .mind { display:flex; position:absolute; top:50%; transform:translateY(-50%); width:36px; height:120px; border-radius:18px; background:#ffffff1a; flex-direction:column; align-items:center; padding:8px 0; gap:5px; color:#fff; z-index:4; pointer-events:none; opacity:0; transition:opacity .25s, background .25s; font-size:11px; font-weight:600; }
+.mob .stage .mind.L { left:12px; } .mob .stage .mind.R { right:12px; }
+.mob .stage:not(.fake-full) .mind { height:84px; top:calc(50% + 8px); padding:6px 0; gap:4px; }
+.mob .stage:not(.fake-full) .mind .mpct { display:none; }
+.mob .stage.fake-full .mind { width:42px; height:190px; border-radius:21px; font-size:12px; }
+.mob .stage.fake-full .mind.L { left:28px; } .mob .stage.fake-full .mind.R { right:28px; }
+.mob .stage.has-media:not(.hide-ui):not(.guide-on) .mind { opacity:.55; }
+.mob .stage.has-media .mind.on { opacity:1; background:#ffffff29; }
+.mind .mic svg { width:18px; height:18px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; }
+.mind .mbar { flex:1; width:4px; border-radius:3px; background:#ffffff38; position:relative; overflow:hidden; transition:width .2s; }
+.mind.on .mbar { width:6px; }
+.mind .mbar b { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:3px; }
+.mind .mpct { height:13px; opacity:0; transition:opacity .2s; } .mind.on .mpct { opacity:1; }
+
+/* barra de tempo: mais fácil de pegar com o dedo */
+.mob .seek { height:30px; margin-bottom:0; }
+.mob .seek .knob { transform:scale(1); width:16px; height:16px; margin:-8px 0 0 -8px; }
+.mob .seek.mdrag .rail { height:6px; }
+.mob .seek.mdrag .knob { transform:scale(1.4); }
+.mob .seek.mdrag .tip { display:block; bottom:28px; font-size:15px; padding:5px 10px; }
+.mob .seek:hover .tip { display:none; } .mob .seek.mdrag:hover .tip { display:block; }
+
+/* cadeado (só em tela cheia) */
+#mLock { display:none; }
+.mob .stage.fake-full.has-media #mLock { display:flex; position:absolute; right:32px; bottom:26px; width:46px; height:46px; border-radius:50%; border:0; padding:0; background:#ffffff24; color:#fff; align-items:center; justify-content:center; z-index:6; transition:opacity .25s, background .25s, color .25s; -webkit-tap-highlight-color:transparent; }
+#mLock svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.mob .stage.fake-full .cbar { padding-right:58px; }
+.mob .stage.hide-ui #mLock, .mob .stage.guide-on #mLock { opacity:0; pointer-events:none; }
+.mob .stage.mlock .ctrl, .mob .stage.mlock .ctop, .mob .stage.mlock .cfsback, .mob .stage.mlock .mmid, .mob .stage.mlock .mind, .mob .stage.mlock .badge-live { opacity:0 !important; pointer-events:none !important; }
+.mob .stage.mlock .mmid button { pointer-events:none !important; }
+.mob .stage.fake-full.mlock #mLock { opacity:0; pointer-events:none; background:#fff; color:#111; }
+.mob .stage.fake-full.mlock.mask #mLock { opacity:1; pointer-events:auto; }
+
+/* janelinha (PiP): só o vídeo */
+.pip body { overflow:hidden; }
+.pip .stage { position:fixed !important; top:0 !important; left:0 !important; width:100vw !important; height:100vh !important; max-height:none !important; aspect-ratio:auto !important; border-radius:0 !important; z-index:99999 !important; }
+.pip .stage > *:not(video) { display:none !important; }
+.pip #mtabs, .pip #msheet { display:none !important; }
+
+/* entrar com usuário e senha */
+#mlogin { display:none; }
+.mob.mnolist #mlogin { display:block; margin:8px 14px 16px; padding:20px 18px; border-radius:18px; background:var(--panel); border:1px solid var(--line); }
+.mob.mnolist #home #mrows, .mob.mnolist #home #contWrap, .mob.mnolist #home #promoHome, .mob.mnolist #home .devbar, .mob.mnolist #home #avisos { display:none !important; }
+#mlogin h2 { font:22px/1.15 "Archivo Black",Inter,sans-serif; margin:0; }
+#mlogin h2 b { color:var(--accent); font-weight:400; }
+#mlogin p { color:var(--muted); font-size:14px; line-height:1.45; margin:8px 0 0; }
+#mlogin label { display:block; margin:16px 0 6px; font-size:13px; font-weight:600; color:var(--muted); }
+#mlogin input { width:100%; box-sizing:border-box; font-size:17px; padding:13px 14px; border-radius:12px; }
+#mlogin .mlpw { position:relative; }
+#mlogin .mlpw input { padding-right:96px; }
+#mlogin #mlShow { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--muted); font-weight:600; font-size:14px; padding:8px 10px; }
+#mlogin #mlGo { width:100%; margin-top:16px; padding:14px; font-size:16px; font-weight:700; border-radius:12px; }
+#mlogin .msg { margin-top:10px; }
+#mlogin .mlwa { text-align:center; margin-top:16px; font-size:14px; color:var(--muted); }
+#mlogin .mlwa a { color:var(--accent); font-weight:700; text-decoration:none; }
+.mob #xtServer { display:none; }
+
+/* lista com todas as categorias */
+#msheet { display:none; }
+.mob #msheet.open { display:block; position:fixed; top:0; right:0; bottom:0; left:0; z-index:200; }
+.msh-bg { position:absolute; top:0; right:0; bottom:0; left:0; background:#000a; }
+.msh { position:absolute; left:0; right:0; bottom:0; max-height:82vh; background:var(--panel); border-radius:18px 18px 0 0; display:flex; flex-direction:column; padding:0 0 10px; }
+.msh-h { display:flex; align-items:center; padding:14px 16px 6px; }
+.msh-h b { font-size:18px; flex:1; }
+.msh-x { border:0; background:var(--field); border-radius:50%; width:36px; height:36px; padding:0; font-size:16px; }
+.msh-q { margin:6px 16px 8px; font-size:16px; }
+.msh-l { overflow-y:auto; flex:1; min-height:0; padding:0 8px; }
+.msh-i { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; border-radius:10px; background:none; padding:13px 10px; font-size:15px; }
+.msh-i span { flex:1; min-width:0; }
+.msh-i small { color:var(--muted); background:var(--field); border-radius:9px; padding:1px 8px; font-size:12px; }
+.msh-i.on { background:var(--sel); font-weight:600; box-shadow:inset 3px 0 0 var(--accent); }
+
+/* Configurações */
+.mob .cfgtop { padding:10px 14px; gap:10px; }
+.mob .cfgtop .switch, .mob .cfgtop .wa span { display:none; }
+.mob .cfgbody { padding:12px 12px 20px; }
+.mob .cfgbody .card { padding:16px; }
+.mob .pcodes { grid-template-columns:1fr; }
+.mob .opt { flex-wrap:wrap; gap:8px 12px; }
+.mob .opt > span { flex:1 1 60%; min-width:0; }
+.mob .opt select { flex:1 1 100%; width:100%; max-width:100%; font-size:15px; padding:10px 12px; }
+.mob .opt input[type=checkbox] { width:24px; height:24px; flex:none; }
+.mob .gfoot { display:none; }
