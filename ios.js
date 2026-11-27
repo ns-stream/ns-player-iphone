@@ -16,7 +16,9 @@
   // Correção do iPhone (iOS 17/26): depois que o teclado fecha, o app instalado às vezes
   // "encolhe" e deixa uma faixa vazia embaixo da barra de abas. Força o iPhone a recalcular.
   if (standalone) {
+    let lastFix = 0;
     const fixView = () => {
+      const now = Date.now(); if (now - lastFix < 1500) return; lastFix = now;
       window.scrollTo(0, 0);
       const h = document.documentElement;
       h.style.height = (window.innerHeight + 1) + 'px';
@@ -84,9 +86,8 @@
 
   // ---------- canais ao vivo em HLS ----------
   try { if (localStorage.getItem('ns_fmt') !== 'hls') localStorage.setItem('ns_fmt', 'hls'); } catch (e) {}
-  // o player do próprio iPhone já segura o ao vivo sozinho; o "modo estável" do Android
-  // pausava e soltava o vídeo e causava as travadas
-  try { localStorage.setItem('ns_mode', 'fast'); } catch (e) {}
+  // ao vivo no modo estável (o mesmo da primeira versão, que abriu rápido no iPhone)
+  try { localStorage.setItem('ns_mode', 'stable'); } catch (e) {}
   function liveToHls(url) {
     try {
       const u = new URL(url);
@@ -109,6 +110,12 @@
       };
     }
     const v = document.getElementById('video');
+    // no celular a linha de status fica escondida: mostra o aviso em cima do player
+    const say = t => {
+      let b = document.getElementById('iosMsg');
+      if (!b) { b = document.createElement('div'); b.id = 'iosMsg'; b.onclick = () => b.remove(); (document.querySelector('.stage') || document.body).appendChild(b); }
+      b.textContent = t + '  (toque para fechar)';
+    };
     if (v) {
       // filme/série que o iPhone não consegue abrir: explica o motivo e mostra o teste do servidor
       const vodDiag = async why => {
@@ -117,16 +124,17 @@
           const c = current; c._diag = true;
           const raw = String(c.url);
           const ext = (raw.split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || '';
-          if (/^(mkv|avi|wmv|flv)$/i.test(ext)) return status('Este título está em formato ' + ext.toUpperCase() + ', que o iPhone não reproduz.', 'err');
-          status('Não abriu (' + why + '). Testando o servidor...', 'err');
+          if (/^(mkv|avi|wmv|flv)$/i.test(ext)) return say('Este título está em formato ' + ext.toUpperCase() + ', que o iPhone não reproduz.');
+          say('Não abriu (' + why + '). Testando o servidor...');
           const u = new URL(raw);
           const r = await of(PX() + '/diag/' + u.protocol.replace(':', '') + '/' + u.host + u.pathname + u.search);
           const t = (await r.text()).split('\n').join(' | ');
-          if (current === c) status('Não abriu (' + why + ', ' + (ext || 'sem extensão') + '). ' + t, 'err');
+          if (current === c) say('Não abriu (' + why + ', ' + (ext || 'sem extensão') + '). ' + t);
         } catch (e) {}
       };
       v.addEventListener('error', () => vodDiag('erro ' + ((v.error && v.error.code) || '?')));
       v.addEventListener('loadstart', () => {
+        const old = document.getElementById('iosMsg'); if (old && !/Reconectando/.test(old.textContent)) old.remove();
         const c = current;
         if (!c || c.type === 'live') return;
         setTimeout(() => { if (current === c && v.readyState < 2 && v.currentTime < 0.5) vodDiag('não carregou em 20 s'); }, 20000);
@@ -148,6 +156,37 @@
         bar.insertBefore(b, full || null);
       }
     }
+    // ---------- ao vivo: se travar, reconecta sozinho ----------
+    // O servidor às vezes corta a conexão (troca o "token" do canal). O iPhone então fica parado
+    // para sempre. Aqui: se o vídeo não andar por 8 s, pede o canal de novo e continua.
+    if (v) {
+      let lastT = -1, still = 0, tries = 0, okSince = 0;
+      setInterval(() => {
+        try {
+          const c = current;
+          if (!c || c.type !== 'live' || !v.currentSrc) { lastT = -1; still = 0; tries = 0; return; }
+          const userPaused = v.paused && !(typeof rebuffering !== 'undefined' && rebuffering);
+          if (userPaused || document.hidden) { still = 0; lastT = v.currentTime; return; }
+          if (Math.abs(v.currentTime - lastT) > 0.2) {
+            lastT = v.currentTime; still = 0;
+            if (++okSince > 15) tries = 0;   // ~30 s tocando bem: zera as tentativas
+            return;
+          }
+          okSince = 0;
+          if (++still < 4) return;           // 4 x 2 s = 8 s parado
+          still = 0;
+          if (tries >= 6) { say('O canal parou e não voltou. Toque nele de novo ou escolha outro canal.'); return; }
+          tries++;
+          say('Reconectando o canal... (' + tries + ')');
+          const url = window.playUrl(c);
+          try { if (typeof rebuffering !== 'undefined') rebuffering = false; } catch (e) {}
+          v.src = url; v.load();
+          v.play().catch(() => {});
+          setTimeout(() => { const m = document.getElementById('iosMsg'); if (m && /Reconectando/.test(m.textContent)) m.remove(); }, 6000);
+        } catch (e) {}
+      }, 2000);
+    }
+
     // girar o celular: deitado = tela cheia, em pé = sai (com a rotação travada o iPhone não gira)
     const mq = matchMedia('(orientation: landscape)');
     const onRot = () => { try { window.nsRotate && window.nsRotate(mq.matches); } catch (e) {} };
