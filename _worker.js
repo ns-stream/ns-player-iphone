@@ -26,7 +26,9 @@ export default {
 
     let r;
     try {
-      r = await fetch(target, { method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers: h, redirect: 'follow' });
+      // lista do ao vivo (.m3u8) nunca pode vir guardada da Cloudflare, senão o canal congela
+      const isPl = /\.m3u8?$/i.test(m[3] || '');
+      r = await fetch(target, { method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers: h, redirect: 'follow', cf: isPl ? { cacheTtl: -1, cacheEverything: false } : undefined });
     } catch (e) {
       return cors(new Response('Servidor não respondeu', { status: 502 }), req);
     }
