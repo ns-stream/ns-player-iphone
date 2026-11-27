@@ -8,6 +8,7 @@ const UA = 'VLC/3.0.20 LibVLC/3.0.20';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/diag/')) return diag(url);           // teste: mostra o que o servidor responde
     if (!url.pathname.startsWith('/p/')) return env.ASSETS.fetch(req);   // arquivos do app
     if (req.method === 'OPTIONS') return cors(new Response(null, { status: 204 }), req);
 
@@ -57,9 +58,30 @@ export default {
       const v = r.headers.get(k); if (v) hh.set(k, v);
     });
     if (/^image\//i.test(ct)) hh.set('Cache-Control', 'public, max-age=86400');   // logos: guarda por 1 dia
+    // o iPhone só toca filme se souber que é vídeo e se puder pular partes
+    const ext = (new URL(finalUrl).pathname.match(/\.([a-z0-9]{2,4})$/i) || [])[1] || (url.pathname.match(/\.([a-z0-9]{2,4})$/i) || [])[1] || '';
+    const VT = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', mkv: 'video/x-matroska', ts: 'video/mp2t' };
+    if (VT[ext.toLowerCase()] && (!ct || /octet-stream|text\/|plain/i.test(ct))) hh.set('content-type', VT[ext.toLowerCase()]);
+    if (VT[ext.toLowerCase()] && !hh.get('accept-ranges')) hh.set('accept-ranges', 'bytes');
     return cors(new Response(r.body, { status: r.status, headers: hh }), req);
   }
 };
+
+// /diag/http/servidor:porta/caminho -> resumo do que o servidor responde (senha escondida)
+async function diag(url) {
+  const m = url.pathname.match(/^\/diag\/(https?)\/([^/]+)(\/.*)?$/);
+  if (!m) return new Response('use /diag/http/servidor/caminho');
+  const target = m[1] + '://' + m[2] + (m[3] || '/') + url.search;
+  const hide = t => String(t).replace(/\/(movie|series|live)\/([^/]+)\/([^/]+)\//g, '/$1/***/***/').replace(/(password|username)=[^&]+/g, '$1=***');
+  const out = [];
+  try {
+    const r = await fetch(target, { headers: { 'User-Agent': UA, 'Range': 'bytes=0-1' }, redirect: 'follow' });
+    out.push('Status: ' + r.status, 'Endereço final: ' + hide(r.url || target));
+    ['content-type', 'content-length', 'content-range', 'accept-ranges'].forEach(k => out.push(k + ': ' + (r.headers.get(k) || '-')));
+    try { r.body && r.body.cancel(); } catch (e) {}
+  } catch (e) { out.push('Erro: ' + e.message); }
+  return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
 
 function via(base, u, rel) {
   const x = new URL(u, rel);

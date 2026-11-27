@@ -110,14 +110,26 @@
     }
     const v = document.getElementById('video');
     if (v) {
-      // filme/série que o iPhone não consegue abrir: explica o motivo em vez de ficar parado
-      v.addEventListener('error', () => {
+      // filme/série que o iPhone não consegue abrir: explica o motivo e mostra o teste do servidor
+      const vodDiag = async why => {
         try {
-          if (!current || current.type === 'live') return;
-          const ext = (String(current.url).split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || '';
-          if (/^(mkv|avi|wmv|flv)$/i.test(ext)) status('Este título está em formato ' + ext.toUpperCase() + ', que o iPhone não reproduz. Tente outra versão do título.', 'err');
-          else status('Não foi possível abrir este título no iPhone (erro ' + ((v.error && v.error.code) || '?') + ').', 'err');
+          if (!current || current.type === 'live' || current._diag) return;
+          const c = current; c._diag = true;
+          const raw = String(c.url);
+          const ext = (raw.split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || '';
+          if (/^(mkv|avi|wmv|flv)$/i.test(ext)) return status('Este título está em formato ' + ext.toUpperCase() + ', que o iPhone não reproduz.', 'err');
+          status('Não abriu (' + why + '). Testando o servidor...', 'err');
+          const u = new URL(raw);
+          const r = await of(PX() + '/diag/' + u.protocol.replace(':', '') + '/' + u.host + u.pathname + u.search);
+          const t = (await r.text()).split('\n').join(' | ');
+          if (current === c) status('Não abriu (' + why + ', ' + (ext || 'sem extensão') + '). ' + t, 'err');
         } catch (e) {}
+      };
+      v.addEventListener('error', () => vodDiag('erro ' + ((v.error && v.error.code) || '?')));
+      v.addEventListener('loadstart', () => {
+        const c = current;
+        if (!c || c.type === 'live') return;
+        setTimeout(() => { if (current === c && v.readyState < 2 && v.currentTime < 0.5) vodDiag('não carregou em 20 s'); }, 20000);
       });
       v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
       v.removeAttribute('disablepictureinpicture');

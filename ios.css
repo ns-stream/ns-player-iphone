@@ -23,3 +23,4 @@ html.ios.standalone { min-height:calc(100% + env(safe-area-inset-top)); }
 #iosInstall svg { width:16px; height:16px; fill:none; stroke:#4DA3FF; stroke-width:2; vertical-align:-3px; }
 #iosInstall button { background:none; border:0; color:#9AA0AE; font-size:18px; padding:6px; margin-left:auto; flex:none; }
 #btnPip svg { fill:none; stroke:currentColor; stroke-width:2; }
+.ios #status.err { white-space:normal; font-size:13px; line-height:1.4; user-select:text; -webkit-user-select:text; }
